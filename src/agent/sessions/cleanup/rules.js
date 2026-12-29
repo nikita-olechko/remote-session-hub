@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { isActive } from '../../../shared/task-status.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -39,7 +40,7 @@ export function nextDailyRun(at, now = new Date()) {
 
 /** Splits stale sessions into those safe to archive and those `held` by an open task on the Tasks page. */
 export function holdForOpenTasks(stale, tasks) {
-  const open = tasks.filter((t) => t.status === 'open');
+  const open = tasks.filter(isActive);
   const held = [];
   const free = [];
   for (const s of stale) {

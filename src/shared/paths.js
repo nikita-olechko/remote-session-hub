@@ -15,6 +15,10 @@ export const paths = {
   schedules: path.join(dataDir, 'schedules.json'),
   history: path.join(dataDir, 'history.json'),
   todos: path.join(dataDir, 'todos.json'),
+  approvals: path.join(dataDir, 'approvals.json'),
+  inbox: path.join(dataDir, 'inbox.json'),
+  audit: path.join(dataDir, 'audit.jsonl'),
+  autonomy: path.join(dataDir, 'autonomy.json'),
   running: path.join(dataDir, 'running'),
   bin: path.join(dataDir, 'bin'),
   tunnelConfig: path.join(dataDir, 'tunnel.yml'),
@@ -22,4 +26,5 @@ export const paths = {
   contexts: process.env.SESSION_HUB_CONTEXTS || path.join(dataDir, 'contexts'),
   runSession: path.join(repoRoot, 'src', 'agent', 'launch', 'run-session.js'),
   sessionHook: path.join(repoRoot, 'src', 'agent', 'hook', 'session-context.js'),
+  hooks: path.join(repoRoot, 'src', 'agent', 'hook'),
 };

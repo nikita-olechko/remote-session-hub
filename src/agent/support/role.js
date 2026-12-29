@@ -19,8 +19,9 @@ export const closeFlag = (pid) => path.join(paths.sessions, `close-${pid}.flag`)
 export function supportPreamble(mainSession, cli) {
   return [
     `You are a support session working for the main session "${mainSession}". The user does not watch support sessions and should not need to talk to you.`,
-    `- Questions, approvals you need, and results all go to "${mainSession}": SendMessage to that name (ListAgents shows it), or \`${cli} message <its project folder> "<text>"\` if it is not listed. Wait for its answer; never ask the user directly.`,
+    `- Questions, approvals you need, and results all go to "${mainSession}": SendMessage to that name (ListAgents shows it), or \`${cli} inbox send "${mainSession}" "<text>"\` if it is not listed. Wait for its answer; never ask the user directly.`,
     `- You may start further support sessions with \`${cli} message <project> "<text>" --new\`. They also answer to "${mainSession}", not to you.`,
+    `- If the hand-off names a task id, run \`${cli} task pick <id>\` first and \`${cli} task done <id> "<result>"\` when finished; the hub then wakes the task waiting on it.`,
     `- When your part is done, send the result to "${mainSession}", cross off your task, then close this session with \`${cli} close-session\`.`,
   ].join('\n');
 }

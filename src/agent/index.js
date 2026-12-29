@@ -5,6 +5,7 @@ import { relayCheck, relayConversation, relayMessage } from './commands/relay.js
 import { restartDisconnected } from './commands/restart-disconnected.js';
 import { resumeTask } from './commands/resume-task.js';
 import { listFolders } from './commands/list-folders.js';
+import { machineInfo } from './machine-info.js';
 import { newProject } from './commands/new-project.js';
 import { runPrompt } from './commands/run-prompt.js';
 import { sendMessage } from './commands/send-message.js';
@@ -68,6 +69,8 @@ export function startAgent(config) {
   (async () => {
     let backoff = 1000;
     let sentScripts = -1;
+    let info = machineInfo(config);
+    setInterval(() => { info = machineInfo(config); }, RESCAN_MS).unref();
     for (;;) {
       try {
         const sessions = (() => {
@@ -79,7 +82,7 @@ export function startAgent(config) {
         })();
         const scan = scriptMonitor.snapshot();
         const scripts = scan.version !== sentScripts ? { items: scan.scripts, collectedAt: scan.collectedAt, error: scan.error } : undefined;
-        const res = await hub.poll({ id, name: config.machineName, nameTag: sessionMachineTag(config), projects: catalog.publicList(), roots, sessions, scripts });
+        const res = await hub.poll({ id, name: config.machineName, nameTag: sessionMachineTag(config), projects: catalog.publicList(), roots, sessions, scripts, info });
         if (res.status === 401) throw new Error('hub rejected the agent token');
         if (!res.ok) throw new Error(`hub responded ${res.status}`);
         const { commands } = await res.json();

@@ -9,6 +9,7 @@ const defaults = {
   tunnel: { enabled: false, name: 'remote-session-hub', hostname: null, cloudflared: null },
   scheduler: { enabled: false, retryMinutes: 15, model: 'haiku', cwd: null, prompt: "hi, reply with 'starting session'", resetTimes: [], timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
   sessionCleanup: { enabled: false, at: '04:00', idleDays: 7, keep: [] },
+  gate: { patterns: null },
 };
 
 export function loadConfig() {
@@ -19,6 +20,7 @@ export function loadConfig() {
     tunnel: { ...defaults.tunnel, ...stored.tunnel },
     scheduler: { ...defaults.scheduler, ...stored.scheduler },
     sessionCleanup: { ...defaults.sessionCleanup, ...stored.sessionCleanup },
+    gate: { ...defaults.gate, ...stored.gate },
   };
 }
 

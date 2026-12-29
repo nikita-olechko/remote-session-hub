@@ -47,4 +47,10 @@ export const api = {
   setTodoStatus: (id, status) => request('POST', '/api/todos/status', { id, status }),
   resumeTodo: (id, mode) => request('POST', '/api/todos/resume', { id, mode }),
   deleteTodo: (id) => request('POST', '/api/todos/delete', { id }),
+  approvals: () => request('GET', '/api/approvals'),
+  decideApproval: (id, approve, action) => request('POST', '/api/approvals/decide', { id, approve, action }),
+  autonomy: () => request('GET', '/api/autonomy'),
+  setAutonomy: (paused) => request('POST', '/api/autonomy', { paused }),
+  inbox: () => request('GET', '/api/inbox'),
+  audit: (match) => request('GET', `/api/audit${match ? `?match=${encodeURIComponent(match)}` : ''}`),
 };

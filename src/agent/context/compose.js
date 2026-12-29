@@ -1,3 +1,4 @@
+import { composeAutonomyInstructions } from './autonomy.js';
 import { composeHandoffInstructions } from './handoff.js';
 import { composeContextMaintenance } from './maintenance.js';
 import { composeTaskInstructions } from './tasks.js';
@@ -27,7 +28,7 @@ export function composeSessionContext(project, { machineName, sessionName }) {
     sections.push(`## Repository: ${project.name}`, 'No description is available; explore the repository to orient yourself.');
   }
 
-  sections.push(composeTaskInstructions(), composeHandoffInstructions(), composeContextMaintenance());
+  sections.push(composeTaskInstructions(), composeHandoffInstructions(), composeAutonomyInstructions(), composeContextMaintenance());
 
   return sections.join('\n\n') + '\n';
 }

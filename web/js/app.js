@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { el, toast } from './dom.js';
+import { createActivityView } from './views/activity.js';
 import { createDashboardView } from './views/dashboard.js';
 import { createHistoryView } from './views/history.js';
 import { renderLogin } from './views/login.js';
@@ -9,8 +10,8 @@ import { createTasksView } from './views/tasks.js';
 import { renderUsageBadge } from './views/usage-badge.js';
 
 const REFRESH_MS = 10_000;
-const ALL_TABS = [['projects', 'Projects'], ['tasks', 'Tasks'], ['dashboard', 'Dashboard'], ['scripts', 'Scripts'], ['history', 'History']];
-const OWNER_ONLY = new Set(['tasks']);
+const ALL_TABS = [['projects', 'Projects'], ['tasks', 'Tasks'], ['dashboard', 'Dashboard'], ['scripts', 'Scripts'], ['history', 'History'], ['activity', 'Activity']];
+const OWNER_ONLY = new Set(['tasks', 'activity']);
 let TABS = ALL_TABS;
 let TAB_IDS = new Set(TABS.map(([id]) => id));
 const root = document.getElementById('app');
@@ -44,7 +45,13 @@ async function showApp({ guest = false } = {}) {
         currentTab() === 'scripts' ? api.scripts() : null,
         tasksView ? api.todos().catch(() => null) : null,
       ]);
-      if (todoData) tasksView.update(todoData.items || [], machines);
+      if (todoData) {
+        const [approvals, autonomy, inbox] = currentTab() === 'tasks'
+          ? await Promise.all([api.approvals().catch(() => null), api.autonomy().catch(() => null), api.inbox().catch(() => null)])
+          : [null, null, null];
+        tasksView.update(todoData.items || [], machines, { approvals: approvals?.items, autonomy, inbox: inbox?.items });
+      }
+      if (activityView && currentTab() === 'activity') activityView.update();
       if (scriptsData) scriptsView.update(scriptsData.machines || [], scriptsData.notice);
       projects.update(machines);
       dashboard.update({ machines, tasks });
@@ -60,6 +67,7 @@ async function showApp({ guest = false } = {}) {
   const historyView = createHistoryView(panes.history, { onChange: refresh });
   const scriptsView = createScriptsView(panes.scripts);
   const tasksView = panes.tasks ? createTasksView(panes.tasks, { onChange: refresh }) : null;
+  const activityView = panes.activity ? createActivityView(panes.activity) : null;
 
   const selectTab = () => {
     const tab = currentTab();
@@ -69,7 +77,7 @@ async function showApp({ guest = false } = {}) {
   };
   window.onhashchange = () => {
     selectTab();
-    if (currentTab() === 'scripts') refresh();
+    if (['scripts', 'tasks', 'activity'].includes(currentTab())) refresh();
   };
   selectTab();
 

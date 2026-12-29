@@ -39,7 +39,7 @@ export async function resumeTask(command, { catalog, config }) {
 
   const transcript = savedTranscript(project.path, task.sessionId);
   const resumed = mode === 'resume' && Boolean(transcript);
-  const prompt = composeTaskPrompt(task, { resumed, transcript });
+  const prompt = composeTaskPrompt(task, { resumed, transcript, message: typeof command.message === 'string' ? command.message : null });
   const { name, via } = await launchPromptSession(project, config, {
     prompt,
     resume: resumed ? task.sessionId : null,

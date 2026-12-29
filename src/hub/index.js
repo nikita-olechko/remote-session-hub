@@ -14,6 +14,16 @@ import { createHistoryStore } from './history/store.js';
 import { agentRoutes } from './routes/agent.js';
 import { todoRoutes } from './routes/todos.js';
 import { createTodoStore } from './todos/store.js';
+import { createTaskLinks } from './todos/links.js';
+import { startTaskSweep } from './todos/sweep.js';
+import { createApprovalStore } from './approvals/store.js';
+import { approvalRoutes } from './routes/approvals.js';
+import { createAuditLog } from './audit/log.js';
+import { createAutonomy } from './autonomy/limits.js';
+import { autonomyRoutes } from './routes/autonomy.js';
+import { createInboxStore } from './inbox/store.js';
+import { startInboxDeliverer } from './inbox/deliverer.js';
+import { inboxRoutes } from './routes/inbox.js';
 import { attachmentRoutes } from './routes/attachments.js';
 import { historyRoutes } from './routes/history.js';
 import { relayRoutes } from './routes/relay.js';
@@ -41,6 +51,13 @@ export function startHub(config) {
   const store = createScheduleStore(paths.schedules);
   const history = createHistoryStore(paths.history);
   const todos = createTodoStore(paths.todos);
+  const approvals = createApprovalStore(paths.approvals);
+  const inbox = createInboxStore(paths.inbox);
+  const audit = createAuditLog(paths.audit);
+  const autonomy = createAutonomy(paths.autonomy);
+  const links = createTaskLinks({ todos, inbox, registry, audit });
+  startInboxDeliverer({ inbox, registry, todos, autonomy, audit });
+  startTaskSweep({ todos, registry, inbox, links, autonomy, audit });
   const usage = createUsageMonitor();
   const attachments = createAttachmentStore(paths.attachments);
   attachments.prune();
@@ -50,8 +67,11 @@ export function startHub(config) {
   };
   const routes = {
     ...userRoutes({ config, registry, limiter: createLoginGuard() }),
-    ...agentRoutes({ config, registry, todos, store, runner }),
-    ...todoRoutes({ todos, registry, requireSession }),
+    ...agentRoutes({ config, registry, todos, store, runner, approvals, inbox, audit, autonomy, links }),
+    ...todoRoutes({ todos, registry, requireSession, links, audit }),
+    ...approvalRoutes({ approvals, todos, inbox, registry, audit, requireSession }),
+    ...autonomyRoutes({ autonomy, audit, requireSession }),
+    ...inboxRoutes({ inbox, requireSession }),
     ...scheduleRoutes({ store, registry, runner, usage, attachments, requireSession }),
     ...historyRoutes({ history, store, runner, attachments, requireSession }),
     ...attachmentRoutes({ attachments, requireSession }),

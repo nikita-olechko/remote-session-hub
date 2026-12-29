@@ -145,7 +145,12 @@ correct these files. Examples are in [`examples/contexts`](examples/contexts).
 
 Sessions log what they're working on with `task add`, `task note` and `task done`. The Tasks page
 shows every session's open tasks across machines. A later session can take one over with
-`task pick <id>`, which hands it the earlier notes.
+`task pick <id>`, which hands it the earlier notes and tells the previous owner.
+
+A task is open, waiting (on you: `task wait <id> "<what>"`), blocked (on another task:
+`task block <id> --on <other>`), done or failed (`task fail <id> "<why>"`). When a task closes,
+every task blocked on it reopens and its session is woken. Each task keeps its first note (the
+original ask) and its latest ones.
 
 ### Hand-offs between sessions
 
@@ -158,6 +163,51 @@ than doing it itself:
   the receiving transcript shows it arrived. Each hand-off carries a reference such as
   `h-1a2b3c4d`; `ping <project> --ref <ref>` checks it later.
 - If no session can take it, a **support session** starts with the message as its first prompt.
+- `task handoff <project> "<text>" --for <your task id>` does the same and also logs the work as a
+  task of its own in that project, blocks the sender's task on it, and wakes the sender when it
+  closes, so the sender ends its turn instead of polling.
+- `inbox send "<session name>" "<text>"` reaches one session by name.
+- When the target machine is offline, the hub holds the hand-off and delivers it once it is back.
+- `projects` and `ping` show each machine's connector version, OS, whether its sessions can be typed
+  into and its tools, and flag a machine whose version differs from the hub's.
+
+### Inbox
+
+The hub keeps messages for sessions until they can be delivered: task wake-ups, approval
+decisions, `inbox send`, and hand-offs for offline machines. It types a held message into its
+session when that session has a terminal. A session without one (a phone, a session spawned by a
+Remote Control server) gets it from its hook: the SessionStart hook at its next start, and, if
+installed, the UserPromptSubmit hook at its next turn. A message for a session that has ended
+reopens the task it was about, or starts a session in its project.
+
+### Approvals, limits and the activity log
+
+Sessions follow a decide-or-ask rule (`src/agent/context/autonomy.js`): they carry on unless a
+step is irreversible, outward-facing, widens access, or a project rule names it. For a gated change
+a session runs `approval request "<exact command and what it affects>"`; you approve (optionally
+narrowing the text) or reject it on the Tasks page, and the hub types the decision into the session.
+A granted approval covers that text once, for 24 hours; `approval check` and `approval use` verify
+and spend it. No agent route can grant one.
+
+The hub caps hand-off chains at 3 hops, 5 hand-offs per root task and 20 an hour. **Pause all** on
+the Tasks page stops hand-offs, inbox deliveries and automatic resumes. Hand-offs nobody picks up,
+or whose session ends without closing them, are resumed once automatically, then marked failed.
+
+The **Activity** tab shows the hub's append-only log of messages, hand-offs, arrivals, task
+changes, approvals and deliveries, filterable by task, approval or hand-off id.
+
+### Optional hooks
+
+`install-hook` adds the SessionStart hook. Three more change how every Claude Code session on the
+machine behaves, so they are opt-in:
+
+- `install-hook --inbox`: held messages at every turn (UserPromptSubmit).
+- `install-hook --gate`: Bash commands matching `gate.patterns` in the config (default: force
+  pushes, `git reset --hard origin`, `gh repo delete`, visibility changes, `gh ssh-key add`, and
+  mutating TrueNAS `midclt` calls) are refused unless they end with `# <approval id>` for a granted
+  approval (PreToolUse).
+- `install-hook --stop-nudge`: a session that ends on a question while it has an open task is
+  reminded of the decide-or-ask rule once (Stop).
 
 ### Support sessions
 
@@ -203,11 +253,12 @@ On Windows, lists the scheduled tasks and long-running scripts that belong to yo
 | Command | What it does |
 |---|---|
 | `init-hub`, `init-mfa`, `init-tunnel`, `init-agent` | Set up this machine |
-| `install-hook`, `install-startup` | Add the SessionStart hook; run at login |
+| `install-hook`, `install-startup` | Add the SessionStart hook (and, with flags, the inbox, gate and stop-nudge hooks); run at login |
 | `status` | Show configuration and discovered projects |
 | `set-password`, `set-guest-password` | Change the owner password; manage view-only passwords |
-| `task` | Log and finish this session's tasks |
-| `projects`, `ping`, `message` | Find, check and hand work to other sessions |
+| `task` | Log, wait, block, hand off and finish this session's tasks |
+| `projects`, `ping`, `message`, `inbox` | Find, check and hand work to other sessions |
+| `approval` | Request, check and use approvals you grant on the Tasks page |
 | `close-session` | End the session it runs in |
 | `schedule` | Start a session with a prompt at a set time |
 | `restart-sessions` | Reopen sessions whose terminal died |

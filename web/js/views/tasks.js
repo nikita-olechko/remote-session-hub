@@ -2,6 +2,19 @@ import { api } from '../api.js';
 import { el, toast } from '../dom.js';
 import { relative } from '../time.js';
 import { openScheduleSheet } from './schedule-sheet.js';
+import { focusedApproval, renderApprovals, restoreApprovalFocus } from './approvals.js';
+import { renderAutonomyBar } from './autonomy-bar.js';
+
+const CLOSED = ['done', 'failed'];
+const isClosed = (item) => CLOSED.includes(item.status);
+
+/** The waiting, blocked or failed state of a task, as a pill; null when it is simply open or done. */
+function statePill(item) {
+  if (item.status === 'waiting') return el('span', { class: 'pill status-waiting', title: item.waitingOn || '' }, `Waiting on ${item.waitingOn || 'you'}`);
+  if (item.status === 'blocked') return el('span', { class: 'pill status-blocked' }, `Blocked on task ${item.blockedOn}`);
+  if (item.status === 'failed') return el('span', { class: 'pill status-failed' }, 'Failed');
+  return null;
+}
 
 /** The machine, project and running session a task belongs to, as far as they still exist. */
 function locate(item, machines) {
@@ -52,7 +65,7 @@ function notesList(item, expanded) {
 
 /** Buttons that start a session for a task whose own session has ended. */
 function resumeActions(item, { machine, session }, onChange) {
-  if (item.status === 'done' || session) return null;
+  if (isClosed(item) || session) return null;
   if (!machine) return el('div', { class: 'card-sub' }, 'Its machine is no longer registered');
   if (!machine.online) return null;
   if (!item.projectId && !item.cwd) return null;
@@ -72,7 +85,7 @@ function resumeActions(item, { machine, session }, onChange) {
 
 function todoCard(item, machines, onChange, expanded, onExpand) {
   const located = locate(item, machines);
-  const done = item.status === 'done';
+  const done = isClosed(item);
   const toggle = (event) => {
     event.stopPropagation();
     api.setTodoStatus(item.id, done ? 'open' : 'done').then(onChange, (e) => toast(e.message));
@@ -94,8 +107,9 @@ function todoCard(item, machines, onChange, expanded, onExpand) {
   el('button', { class: 'todo-check', 'aria-label': done ? 'Mark as open' : 'Mark as done', 'aria-pressed': String(done), onClick: toggle }),
   el('div', { class: 'todo-main' },
     el('div', { class: 'card-title' }, item.text),
-    el('div', { class: 'card-sub' }, [item.projectName, item.machineName].filter(Boolean).join(' · ')),
-    el('div', { class: 'card-sub' }, done ? `Done ${relative(item.doneAt)}` : `${where(item, located)} · added ${relative(item.createdAt)}`),
+    el('div', { class: 'card-sub' }, [item.projectName, item.machineName, item.parentId && `handed off by task ${item.parentId}`, `task ${item.id}`].filter(Boolean).join(' · ')),
+    statePill(item),
+    el('div', { class: 'card-sub' }, done ? `${item.status === 'failed' ? 'Failed' : 'Done'} ${relative(item.doneAt)}` : `${where(item, located)} · added ${relative(item.createdAt)}`),
     notesList(item, expanded),
     !done && located.session?.url && !canMessage && el('a', { href: located.session.url, target: '_blank', rel: 'noopener', onClick: (e) => e.stopPropagation() }, 'Open it in Claude Code →'),
     resumeActions(item, located, onChange)),
@@ -104,24 +118,29 @@ function todoCard(item, machines, onChange, expanded, onExpand) {
 
 export function createTasksView(root, { onChange }) {
   const expanded = new Set();
-  let last = { items: [], machines: [] };
+  let last = { items: [], machines: [], extras: {} };
   const onExpand = (id) => {
     if (expanded.has(id)) expanded.delete(id);
     else expanded.add(id);
-    view.update(last.items, last.machines);
+    view.update(last.items, last.machines, last.extras);
   };
   const card = (t, machines) => todoCard(t, machines, onChange, expanded.has(t.id), onExpand);
 
   const view = {
-    update(items, machines) {
-      last = { items, machines };
-      const open = items.filter((t) => t.status === 'open');
-      const done = items.filter((t) => t.status === 'done').sort((a, b) => b.doneAt.localeCompare(a.doneAt));
+    update(items, machines, extras = {}) {
+      last = { items, machines, extras };
+      const open = items.filter((t) => !isClosed(t));
+      const done = items.filter(isClosed).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt)));
+      const held = (extras.inbox || []).filter((m) => m.status === 'pending').length;
+      const focus = focusedApproval();
       root.replaceChildren(el('div', { class: 'tasks' },
+        renderAutonomyBar(extras.autonomy, held, onChange),
+        renderApprovals(extras.approvals || [], onChange),
         el('h2', { class: 'column-title' }, 'Ongoing', el('span', { class: 'count' }, String(open.length))),
         open.length ? el('div', { class: 'stack' }, open.map((t) => card(t, machines)))
           : el('div', { class: 'empty small' }, el('strong', {}, 'No ongoing tasks'), 'Sessions log what they are working on here.'),
         done.length ? [el('h3', { class: 'group-title' }, 'Completed'), el('div', { class: 'stack' }, done.map((t) => card(t, machines)))] : null));
+      restoreApprovalFocus(focus, root);
     },
   };
   return view;

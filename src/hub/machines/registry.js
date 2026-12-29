@@ -64,6 +64,20 @@ function sanitizeConversation({ running, status, sessionId, messages }) {
   };
 }
 
+/** What a machine can do: connector version, OS, whether sessions can be typed into, its tools. */
+function sanitizeInfo(info) {
+  if (!info || typeof info !== 'object') return null;
+  const list = (v) => (Array.isArray(v) ? v.slice(0, 50).filter((x) => typeof x === 'string').map((x) => x.slice(0, 80)) : []);
+  return {
+    version: text(info.version, 40),
+    platform: text(info.platform, 20),
+    canType: info.canType === true,
+    chrome: info.chrome === true,
+    mcp: list(info.mcp),
+    apps: list(info.apps),
+  };
+}
+
 /** A relay-check answer: whether the project's session runs and which session got a hand-off. */
 function sanitizeCheck({ running, session, receipt }) {
   return {
@@ -81,7 +95,7 @@ export function createRegistry() {
 
   function machine(id) {
     if (!machines.has(id)) {
-      machines.set(id, { id, name: id, projects: [], roots: [], sessions: [], scripts: null, lastSeen: 0, queue: [], waiter: null });
+      machines.set(id, { id, name: id, projects: [], roots: [], sessions: [], scripts: null, info: null, lastSeen: 0, queue: [], waiter: null });
     }
     return machines.get(id);
   }
@@ -107,6 +121,7 @@ export function createRegistry() {
         projects: m.projects,
         roots: m.roots,
         sessions: m.sessions,
+        info: m.info,
       }));
     },
 
@@ -120,7 +135,7 @@ export function createRegistry() {
       }));
     },
 
-    poll({ id, name, nameTag, projects, roots, sessions, scripts }) {
+    poll({ id, name, nameTag, projects, roots, sessions, scripts, info }) {
       const entry = machine(id);
       entry.name = name || id;
       entry.nameTag = typeof nameTag === 'string' ? nameTag.slice(0, 80) : entry.name;
@@ -128,6 +143,7 @@ export function createRegistry() {
       if (roots !== undefined) entry.roots = sanitizeRoots(roots);
       if (sessions !== undefined) entry.sessions = sanitizeSessions(sessions);
       if (scripts !== undefined) entry.scripts = sanitizeScripts(scripts);
+      if (info !== undefined) entry.info = sanitizeInfo(info);
       entry.lastSeen = Date.now();
       release(entry, []);
       if (entry.queue.length) return Promise.resolve(entry.queue.splice(0));

@@ -58,9 +58,10 @@ test('progress notes are kept, capped and added on completion', () => {
   const item = store.add({ ...base, text: 'Write docs' });
   assert.deepEqual(item.notes, []);
   assert.throws(() => store.addNote(item.id, '  '), /Write the note/);
-  for (let i = 0; i < 25; i += 1) store.addNote(item.id, `step ${i}`);
-  assert.equal(store.get(item.id).notes.length, 20);
-  assert.equal(store.get(item.id).notes[0].text, 'step 5');
+  for (let i = 0; i < 45; i += 1) store.addNote(item.id, `step ${i}`);
+  assert.equal(store.get(item.id).notes.length, 40);
+  assert.equal(store.get(item.id).notes[0].text, 'step 0', 'the first note, the original ask, is kept');
+  assert.equal(store.get(item.id).notes[1].text, 'step 6');
   const done = store.setStatus(item.id, 'done', 'Shipped');
   assert.equal(done.notes.at(-1).text, 'Shipped');
 });
