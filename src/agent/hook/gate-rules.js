@@ -27,7 +27,7 @@ export function refusal(gate, approval) {
   if (!gate) return null;
   const how = 'Request one with `approval request "<exact command and what it affects>"`, wait for the user to grant it on the Tasks page, then rerun the command with `# <approval id>` at its end.';
   if (!gate.approvalId) return `This command needs the user's approval (it matches ${gate.pattern}). ${how}`;
-  if (!approval) return `Approval ${gate.approvalId} could not be checked with the hub. ${how}`;
+  if (!approval || approval.status === 'unreachable') return `Approval ${gate.approvalId} could not be checked with the hub. ${how}`;
   if (approval.status !== 'granted') return `Approval ${gate.approvalId} is ${approval.status}, not granted. ${how}`;
   return null;
 }

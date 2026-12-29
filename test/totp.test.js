@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { generateTotp, otpauthUri, randomBase32Secret, verifyTotp } from '../src/shared/totp.js';
 
 // RFC 6238 appendix B SHA1 seed "12345678901234567890" in base32.
-const RFC_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+const RFC_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'; // gitleaks:allow (RFC 6238 test vector)
 
 test('matches the RFC 6238 SHA1 test vectors (last six digits)', () => {
   assert.equal(generateTotp(RFC_SECRET, 59_000), '287082');

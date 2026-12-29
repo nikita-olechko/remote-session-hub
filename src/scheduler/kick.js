@@ -1,17 +1,14 @@
 import { spawn } from 'node:child_process';
+import { claudeExecutable, cleanEnv } from '../agent/launch/claude-bin.js';
 
 const KICK_TIMEOUT_MS = 3 * 60 * 1000;
 
-const quoteArg = (s) => `"${String(s).replace(/"/g, '\\"')}"`;
-
-/** Runs one headless `claude -p` prompt in `cwd` and resolves with its reply once it exits. */
+/** Runs one headless `claude -p` prompt in `cwd` and resolves with its reply once it exits. Spawned without a shell, so the prompt is passed verbatim. */
 export function startUsageWindow({ cwd, prompt, model }) {
-  const { SESSION_HUB_CONTEXT, ...env } = process.env;
-  const modelArg = model ? ` --model ${quoteArg(model)}` : '';
+  const { SESSION_HUB_CONTEXT, ...env } = cleanEnv();
+  const args = ['-p', String(prompt), ...(model ? ['--model', String(model)] : [])];
   return new Promise((resolve, reject) => {
-    const child = spawn(`claude -p ${quoteArg(prompt)}${modelArg}`, {
-      cwd, env, shell: true, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    const child = spawn(claudeExecutable(), args, { cwd, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     let output = '';
     child.stdout.on('data', (chunk) => { output += chunk; });
     child.stderr.on('data', (chunk) => { output += chunk; });

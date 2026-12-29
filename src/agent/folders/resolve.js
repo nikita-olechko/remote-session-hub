@@ -2,7 +2,7 @@ import path from 'node:path';
 import { projectId } from '../projects/identity.js';
 import { normalizeRoot } from '../projects/roots.js';
 
-const INVALID_NAME = /[<>:"/\|?*\x00-\x1f]|^\.|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i;
+const INVALID_NAME = /[<>:"/\\|?*\x00-\x1f]|^\.|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i;
 const MAX_NAME = 100;
 const MAX_DEPTH = 12;
 

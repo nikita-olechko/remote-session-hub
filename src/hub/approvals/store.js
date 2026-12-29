@@ -85,10 +85,15 @@ export function createApprovalStore(file, ttlMs = APPROVAL_TTL_MS) {
       return item;
     },
 
-    /** Uses a granted approval once; null when it is not (or no longer) granted. */
-    use(id, { sessionName }) {
+    /**
+     * Uses a granted approval once; null when it is not (or no longer) granted, or when another
+     * machine or session asks: an approval belongs to the session that requested it.
+     */
+    use(id, { sessionName, machineId, sessionId } = {}) {
       const item = find(id);
       if (item?.status !== 'granted') return null;
+      if (item.machineId && item.machineId !== machineId) return null;
+      if (item.sessionId && sessionId && item.sessionId !== sessionId) return null;
       Object.assign(item, { status: 'used', usedAt: new Date().toISOString(), usedBy: text(sessionName) });
       save();
       return item;

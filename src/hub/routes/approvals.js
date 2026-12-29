@@ -69,7 +69,7 @@ export function agentApprovalRoutes({ approvals, todos, registry, audit, require
     'POST /api/agent/approvals/use': async (req, res) => {
       requireAgent(req);
       const body = await readJson(req);
-      const item = approvals.use(String(body.id || ''), body);
+      const item = approvals.use(String(body.id || ''), { ...body, machineId: String(req.headers['x-machine-id'] || '') });
       if (!item) throw new HttpError(409, 'That approval is not granted, or was already used or expired');
       audit.record('approval-used', { approval: item.id, sessionName: body.sessionName });
       sendJson(res, 200, { item });
@@ -77,7 +77,8 @@ export function agentApprovalRoutes({ approvals, todos, registry, audit, require
 
     'POST /api/agent/approvals/list': async (req, res) => {
       requireAgent(req);
-      sendJson(res, 200, { items: approvals.list().filter((a) => a.status === 'pending' || a.status === 'granted') });
+      const machineId = String(req.headers['x-machine-id'] || '');
+      sendJson(res, 200, { items: approvals.list().filter((a) => (a.status === 'pending' || a.status === 'granted') && a.machineId === machineId) });
     },
   };
 }

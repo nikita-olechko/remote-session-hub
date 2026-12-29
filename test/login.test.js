@@ -13,7 +13,7 @@ process.env.HOME = process.env.USERPROFILE = fs.mkdtempSync(path.join(os.tmpdir(
 const { startHub } = await import('../src/hub/index.js');
 
 const PORT = 7997;
-const SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+const SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'; // gitleaks:allow (RFC 6238 test vector)
 const config = {
   host: '127.0.0.1', port: PORT, sessionSecret: 's', agentToken: 'agent', relays: [],
   passwordHash: hashPassword('owner-pw'), guestPasswordHash: [hashPassword('demo')],

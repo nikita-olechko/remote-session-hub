@@ -61,3 +61,12 @@ test('the gate refuses gated commands without a granted approval and ignores the
   assert.equal(refusal(cited, { status: 'granted' }), null);
   assert.ok(gateFor('gh ssh-key add key.pub --title phone'));
 });
+
+test('an approval can only be used by the machine and session that requested it', () => {
+  const store = createApprovalStore(tempFile('approvals-bound.json'));
+  const item = store.request({ action: 'git push --force origin main', machineId: 'desk', sessionId: 's1', sessionName: 'a' });
+  store.decide(item.id, { approve: true });
+  assert.equal(store.use(item.id, { machineId: 'laptop', sessionId: 's1' }), null, 'another machine');
+  assert.equal(store.use(item.id, { machineId: 'desk', sessionId: 's2' }), null, 'another session');
+  assert.equal(store.use(item.id, { machineId: 'desk', sessionId: 's1' }).status, 'used');
+});

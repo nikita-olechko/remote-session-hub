@@ -12,7 +12,9 @@ try {
   const gate = input.tool_name === 'Bash' ? gateFor(input.tool_input?.command, patterns) : null;
   if (gate) {
     const approval = gate.approvalId
-      ? await agentRequest('/api/agent/approvals/check', { id: gate.approvalId }, { timeoutMs: 5_000 }).then((r) => r.item, () => null)
+      // Using (not just checking) spends the approval, so one grant lets one command through.
+      ? await agentRequest('/api/agent/approvals/use', { id: gate.approvalId, sessionId: input.session_id || null }, { timeoutMs: 5_000 })
+        .then((r) => ({ ...r.item, status: 'granted' }), (error) => ({ status: /not granted|already used|expired/.test(error.message) ? 'not usable by this session' : 'unreachable' }))
       : null;
     const reason = refusal(gate, approval);
     if (reason) answer({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } });
