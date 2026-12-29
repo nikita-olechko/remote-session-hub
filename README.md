@@ -41,7 +41,7 @@ agent in a single process; other machines run only an agent.
 
 ## Requirements
 
-- Node.js 20 or later.
+- Node.js 22 or later.
 - Claude Code installed and signed in on every machine that runs sessions.
 - For remote access: a domain on Cloudflare and `cloudflared`. Running the hub on your own network
   without a tunnel also works, but then you own HTTPS and exposure yourself.
