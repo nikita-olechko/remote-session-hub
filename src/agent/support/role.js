@@ -1,0 +1,26 @@
+import path from 'node:path';
+import { paths } from '../../shared/paths.js';
+
+/** Environment variable naming the main session a support session works for. */
+export const MAIN_SESSION_ENV = 'SESSION_HUB_MAIN_SESSION';
+
+const clean = (s) => (s || '').replace(/[^A-Za-z0-9 ._()@-]+/g, '').replace(/\s+/g, ' ').trim();
+
+/** "support - <main session> - <device>": the prefix groups support sessions together in session lists. */
+export const supportSessionName = (mainSession, machineName) => ['support', clean(mainSession) || 'session', clean(machineName)].filter(Boolean).join(' - ');
+
+/** The main session this process answers to: the one a support session works for, else the current one. */
+export const mainSessionOf = (currentName, env = process.env) => env[MAIN_SESSION_ENV] || currentName || null;
+
+/** Flag file a support session leaves before closing itself, so its terminal closes without a prompt. */
+export const closeFlag = (pid) => path.join(paths.sessions, `close-${pid}.flag`);
+
+/** Opening lines of a support session's first prompt: who it answers to and how it ends. */
+export function supportPreamble(mainSession, cli) {
+  return [
+    `You are a support session working for the main session "${mainSession}". The user does not watch support sessions and should not need to talk to you.`,
+    `- Questions, approvals you need, and results all go to "${mainSession}": SendMessage to that name (ListAgents shows it), or \`${cli} message <its project folder> "<text>"\` if it is not listed. Wait for its answer; never ask the user directly.`,
+    `- You may start further support sessions with \`${cli} message <project> "<text>" --new\`. They also answer to "${mainSession}", not to you.`,
+    `- When your part is done, send the result to "${mainSession}", cross off your task, then close this session with \`${cli} close-session\`.`,
+  ].join('\n');
+}

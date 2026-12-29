@@ -1,0 +1,35 @@
+{
+  "hub": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 7878,
+    "webMfa": true,
+    "demoHostname": null,
+    "allowNetworkHost": false,
+    "passwordHash": "<set by init-hub>",
+    "sessionSecret": "<set by init-hub>",
+    "agentToken": "<set by init-hub>",
+    "totpSecret": "<set by init-mfa>",
+    "approvedMachines": [],
+    "machineKeys": {},
+    "relays": []
+  },
+  "agent": {
+    "enabled": true,
+    "hubUrl": "http://127.0.0.1:7878",
+    "token": "<hub.agentToken>",
+    "machineName": "my-desktop",
+    "roots": [{ "label": "Projects", "path": "/home/me/code" }],
+    "permissionMode": "default",
+    "chrome": false,
+    "nameWithMachine": null
+  },
+  "tunnel": {
+    "enabled": true,
+    "name": "remote-session-hub",
+    "hostname": "hub.example.com",
+    "cloudflared": null
+  },
+  "scheduler": { "enabled": false, "resetTimes": [] },
+  "sessionCleanup": { "enabled": false, "at": "04:00", "idleDays": 7, "keep": [] }
+}
