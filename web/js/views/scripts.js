@@ -3,7 +3,7 @@ import { formatWhen, relative } from '../time.js';
 
 const FILTERS = [['mine', 'Yours'], ['other', 'Other software'], ['all', 'All']];
 const GROUPS = [
-  ['connector', 'Connector', 'Things the connector itself runs: the usage window scheduler and prompts waiting to be sent.'],
+  ['connector', 'Hub', 'Things the hub itself runs: the usage window scheduler and prompts waiting to be sent.'],
   ['task', 'Scheduled tasks', 'Windows Task Scheduler tasks, by next run.'],
   ['startup', 'Startup items', 'Startup-folder shortcuts and Run keys, started at logon.'],
   ['process', 'Background processes', 'Script processes running on their own, not started by a task listed above.'],
