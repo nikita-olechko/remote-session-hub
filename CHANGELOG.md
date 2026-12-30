@@ -10,6 +10,7 @@ First public release.
 - Agents for Windows, macOS and Linux that start Claude Code Remote Control sessions in project folders.
 - Project context files injected at session start.
 - Tasks page, scheduled prompts, prompt history and a view-only guest mode with an optional demo host.
+- Guest mode shows sample tasks, approvals and activity; README screenshots taken from it.
 - Hand-offs between sessions with delivery receipts, and support sessions that answer to the session that started them.
 - Task states (waiting, blocked, failed) and hand-offs as linked tasks that wake the waiting session when they close.
 - A hub inbox that delivers held messages by typing them in, through session hooks, or by reopening the task; hand-offs to offline machines are held.

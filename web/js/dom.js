@@ -24,3 +24,10 @@ export function toast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { node.hidden = true; }, 3500);
 }
+
+/** A highlighted note; a leading "Label:" is set in bold. */
+export function noticeBox(text) {
+  const at = text.indexOf(':');
+  const parts = at > 0 ? [el('strong', {}, text.slice(0, at + 1)), text.slice(at + 1)] : [text];
+  return el('div', { class: 'scripts-notice', role: 'note' }, ...parts);
+}

@@ -11,7 +11,7 @@ export function schedulerEntry(owner) {
   return {
     id: 'connector-usage-scheduler',
     kind: 'connector',
-    source: 'Connector',
+    source: 'Hub',
     name: 'Usage window scheduler',
     state: 'running',
     trigger: `Two minutes after each five-hour usage window resets${aligned}`,
@@ -37,7 +37,7 @@ export function cleanupEntry(owner) {
   return {
     id: 'connector-session-cleanup',
     kind: 'connector',
-    source: 'Connector',
+    source: 'Hub',
     name: 'Stale session cleanup',
     state: 'ready',
     trigger: `Daily at ${config.at}`,

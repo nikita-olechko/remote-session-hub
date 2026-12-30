@@ -68,3 +68,19 @@ test('guests see the real (redacted) data and every action is refused', async ()
     server.closeAllConnections();
   }
 });
+
+test('guests see sample tasks, approvals and activity, and still cannot decide or change anything', async () => {
+  const { guestRoutes } = await import('../src/hub/guest/routes.js');
+  const registry = { list: () => [{ id: 'm1', name: 'Box', online: true, projects: [], sessions: [] }] };
+  const handle = guestRoutes({ registry, store: { list: () => [] }, history: { list: () => [] } });
+  const call = (route, url = '/') => new Promise((resolve) => {
+    const res = { writeHead: (status) => { res.status = status; }, end: (body) => resolve({ status: res.status, body: JSON.parse(body) }) };
+    handle(route, { url, headers: {} }, res);
+  });
+  const todos = await call('GET /api/todos');
+  assert.ok(todos.body.items.some((t) => t.status === 'blocked') && todos.body.notice);
+  assert.equal(todos.body.items[0].machineName, 'Box');
+  assert.ok((await call('GET /api/approvals')).body.items.some((a) => a.status === 'pending'));
+  assert.equal((await call('GET /api/audit', '/api/audit?match=a-5f21c0')).body.entries.every((e) => JSON.stringify(e).includes('a-5f21c0')), true);
+  assert.throws(() => handle('POST /api/approvals/decide', { headers: {} }, {}), /View-only/);
+});

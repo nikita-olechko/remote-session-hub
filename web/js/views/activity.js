@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { el, toast } from '../dom.js';
+import { el, noticeBox, toast } from '../dom.js';
 import { relative } from '../time.js';
 
 const LABELS = {
@@ -32,9 +32,11 @@ export function createActivityView(root) {
   let filter = '';
   const input = el('input', { class: 'field search', placeholder: 'Filter by task, approval or hand-off id', 'aria-label': 'Filter' });
   const list = el('ul', { class: 'activity-list' });
+  const notice = el('div');
   const load = async () => {
     try {
-      const { entries } = await api.audit(filter);
+      const { entries, notice: text } = await api.audit(filter);
+      notice.replaceChildren(...(text ? [noticeBox(text)] : []));
       list.replaceChildren(...(entries.length ? entries.map((e) => entryRow(e, (v) => { input.value = v; filter = v; load(); }))
         : [el('li', { class: 'empty small' }, el('strong', {}, 'No activity yet'), 'Hand-offs, deliveries, task changes and approvals appear here.')]));
     } catch (error) {
@@ -45,6 +47,6 @@ export function createActivityView(root) {
     filter = input.value.trim();
     load();
   });
-  root.replaceChildren(el('div', { class: 'activity' }, input, list));
+  root.replaceChildren(el('div', { class: 'activity' }, notice, input, list));
   return { update: load };
 }

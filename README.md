@@ -14,6 +14,21 @@ Sessions can also hand work to each other, track their tasks on a shared page, a
 > **Read [Security](#security) before you expose a hub.** Anyone who can sign in can start
 > Claude Code sessions on your machines, and Claude Code can run commands there.
 
+## Screenshots
+
+These come from the built-in view-only demo (see [Guest and demo access](#guest-and-demo-access)),
+running with made-up machines and projects. In the demo, names are cut to their first word and the
+rest is blurred, and tasks, approvals and scripts are samples.
+
+| | |
+| --- | --- |
+| **Projects:** pick a machine, then a project to start a session in. | **Tasks:** every session's tasks, hand-offs that wait on each other, and approvals you grant. |
+| ![Projects page](docs/screenshots/projects.png) | ![Tasks page with an approval waiting](docs/screenshots/tasks.png) |
+| **Dashboard:** scheduled prompts and the sessions running on each machine. | **Activity:** every hand-off, delivery, task change and approval, filterable by id. |
+| ![Dashboard with active sessions](docs/screenshots/dashboard.png) | ![Activity log](docs/screenshots/activity.png) |
+| **Scripts:** what runs on a schedule on each machine. | |
+| ![Scripts page](docs/screenshots/scripts.png) | |
+
 ## How it works
 
 ```
@@ -228,8 +243,9 @@ lists past prompts and can run them again.
 ### Guest and demo access
 
 `set-guest-password <password>` adds a view-only login. Guests see your machines, projects and
-history with names shortened, details blurred, and paths, prompts and attachments removed. Every
-action is refused. With `hub.demoHostname` set, guest logins work only on that host, and owner
+history with names shortened, details blurred, and paths, prompts and attachments removed. The
+Tasks, Activity and Scripts pages show sample data, so guests can see how sessions coordinate
+without seeing yours. Every action is refused. With `hub.demoHostname` set, guest logins work only on that host, and owner
 cookies are ignored there.
 
 ### Relay API

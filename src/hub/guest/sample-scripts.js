@@ -42,7 +42,7 @@ const DESKTOP = [
     processes: [{ pid: 3388, name: 'node.exe', command: 'node worker.js', started: at(-26), memoryMb: 95 }],
   }),
   entry({
-    id: 'connector-scheduler', kind: 'connector', source: 'Connector', name: 'Usage window scheduler', state: 'ready',
+    id: 'connector-scheduler', kind: 'connector', source: 'Hub', name: 'Usage window scheduler', state: 'ready',
     trigger: 'Two minutes after each usage window resets', nextRun: at(2.5), lastRun: at(-2.5),
     lastResult: { ok: true, text: 'Started a new window', code: null }, command: 'claude -p "hi" --model haiku',
     summary: 'Starts a usage window as soon as the last one resets, aligned to fixed reset times.',

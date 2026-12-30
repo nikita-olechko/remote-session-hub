@@ -1,4 +1,4 @@
-import { el } from '../dom.js';
+import { el, noticeBox } from '../dom.js';
 import { formatWhen, relative } from '../time.js';
 
 const FILTERS = [['mine', 'Yours'], ['other', 'Other software'], ['all', 'All']];
@@ -74,12 +74,6 @@ const ORDER = { running: 0, ready: 1, enabled: 1, disabled: 2 };
 const byState = (a, b) => (ORDER[a.state] - ORDER[b.state]) || a.name.localeCompare(b.name);
 
 /** Read-only list of the scripts each machine runs on a schedule, at logon or in the background. */
-/** Splits "Label: text" so the label can be emphasised. */
-const noticeParts = (notice) => {
-  const at = notice.indexOf(':');
-  return at > 0 ? [el('strong', {}, notice.slice(0, at + 1)), notice.slice(at + 1)] : [notice];
-};
-
 export function createScriptsView(root) {
   const open = new Set();
   const state = { filter: 'mine', query: '', machines: null, notice: null };
@@ -109,7 +103,7 @@ export function createScriptsView(root) {
         el('div', { class: 'stack' }, items.map(({ s, machine }) => scriptCard(s, machine, open))));
     }).filter(Boolean);
     body.replaceChildren(
-      state.notice ? el('div', { class: 'scripts-notice', role: 'note' }, ...noticeParts(state.notice)) : '',
+      state.notice ? noticeBox(state.notice) : '',
       el('div', { class: 'scripts-status' }, status),
       ...(groups.length ? groups : [el('div', { class: 'empty small' }, el('strong', {}, 'Nothing to show'),
         state.query ? 'No script matches that search.' : 'Machines report their scripts on their next poll.')]));

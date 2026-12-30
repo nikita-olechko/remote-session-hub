@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { el, toast } from '../dom.js';
+import { el, noticeBox, toast } from '../dom.js';
 import { relative } from '../time.js';
 import { openScheduleSheet } from './schedule-sheet.js';
 import { focusedApproval, renderApprovals, restoreApprovalFocus } from './approvals.js';
@@ -47,6 +47,7 @@ function messageSession(item, { machine, session, project }, onChange) {
 }
 
 function where(item, { machine, session }) {
+  if (item.sampleWhere) return item.sampleWhere;
   if (session) return `${session.canMessage ? 'Running' : 'Running (no terminal)'} in “${session.name || 'a session'}”`;
   if (machine && !machine.online) return `${machine.name} is offline`;
   return item.sessionName ? `Session “${item.sessionName}” has ended` : 'No session';
@@ -134,6 +135,7 @@ export function createTasksView(root, { onChange }) {
       const held = (extras.inbox || []).filter((m) => m.status === 'pending').length;
       const focus = focusedApproval();
       root.replaceChildren(el('div', { class: 'tasks' },
+        extras.notice ? noticeBox(extras.notice) : '',
         renderAutonomyBar(extras.autonomy, held, onChange),
         renderApprovals(extras.approvals || [], onChange),
         el('h2', { class: 'column-title' }, 'Ongoing', el('span', { class: 'count' }, String(open.length))),

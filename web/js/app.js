@@ -10,10 +10,8 @@ import { createTasksView } from './views/tasks.js';
 import { renderUsageBadge } from './views/usage-badge.js';
 
 const REFRESH_MS = 10_000;
-const ALL_TABS = [['projects', 'Projects'], ['tasks', 'Tasks'], ['dashboard', 'Dashboard'], ['scripts', 'Scripts'], ['history', 'History'], ['activity', 'Activity']];
-const OWNER_ONLY = new Set(['tasks', 'activity']);
-let TABS = ALL_TABS;
-let TAB_IDS = new Set(TABS.map(([id]) => id));
+const TABS = [['projects', 'Projects'], ['tasks', 'Tasks'], ['dashboard', 'Dashboard'], ['scripts', 'Scripts'], ['history', 'History'], ['activity', 'Activity']];
+const TAB_IDS = new Set(TABS.map(([id]) => id));
 const root = document.getElementById('app');
 const logout = document.getElementById('logout');
 const usageBadge = document.getElementById('usage');
@@ -29,10 +27,8 @@ function showLogin() {
 
 const currentTab = () => { const h = location.hash.slice(1); return TAB_IDS.has(h) ? h : 'projects'; };
 
-async function showApp({ guest = false } = {}) {
+async function showApp() {
   logout.hidden = false;
-  TABS = ALL_TABS.filter(([id]) => !guest || !OWNER_ONLY.has(id));
-  TAB_IDS = new Set(TABS.map(([id]) => id));
   const panes = Object.fromEntries(TABS.map(([id]) => [id, el('div')]));
   const tabs = el('nav', { class: 'tabs', 'aria-label': 'Views' }, TABS.map(([id, label]) =>
     el('a', { class: 'tab', href: `#${id}`, 'data-tab': id }, label)));
@@ -49,7 +45,7 @@ async function showApp({ guest = false } = {}) {
         const [approvals, autonomy, inbox] = currentTab() === 'tasks'
           ? await Promise.all([api.approvals().catch(() => null), api.autonomy().catch(() => null), api.inbox().catch(() => null)])
           : [null, null, null];
-        tasksView.update(todoData.items || [], machines, { approvals: approvals?.items, autonomy, inbox: inbox?.items });
+        tasksView.update(todoData.items || [], machines, { approvals: approvals?.items, autonomy, inbox: inbox?.items, notice: todoData.notice });
       }
       if (activityView && currentTab() === 'activity') activityView.update();
       if (scriptsData) scriptsView.update(scriptsData.machines || [], scriptsData.notice);
@@ -91,6 +87,6 @@ logout.addEventListener('click', async () => {
   showLogin();
 });
 
-const { authenticated, guest, ...signIn } = await api.session().catch(() => ({ authenticated: false }));
-if (authenticated) showApp({ guest });
+const { authenticated, ...signIn } = await api.session().catch(() => ({ authenticated: false }));
+if (authenticated) showApp();
 else showLogin();
