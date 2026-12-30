@@ -2,6 +2,7 @@ import { createLogger } from '../../shared/log.js';
 import { typeIntoConsole } from '../launch/console-input.js';
 import { launchPromptSession } from '../launch/launcher.js';
 import { findReceipt } from '../relay/receipt.js';
+import { paths } from '../../shared/paths.js';
 import { supportPreamble } from '../support/role.js';
 import { connectorCommand } from '../context/tasks.js';
 import { readConversation } from '../relay/transcript.js';
@@ -15,7 +16,7 @@ const blocked = (live) => (!live.canMessage ? 'The running session has no termin
 
 async function startSupport(command, project, config, why) {
   const mainSession = command.mainSession || null;
-  const prompt = mainSession ? `${supportPreamble(mainSession, connectorCommand())}\n\n${command.message}` : command.message;
+  const prompt = mainSession ? `${supportPreamble(mainSession, connectorCommand(), project.path)}\n\n${command.message}` : command.message;
   const { name } = await launchPromptSession(project, config, { prompt, scheduled: false, label: command.label || '', mainSession });
   log.info(`relay ${command.from}: started "${name}"${why ? ` (${why})` : ''}`);
   return { ok: true, started: true, sessionName: name, message: `Started "${name}"${why ? ` because ${why.charAt(0).toLowerCase()}${why.slice(1)}` : ''}` };
@@ -44,7 +45,7 @@ export async function relayCheck(command, project) {
     check: true,
     running: Boolean(live),
     session: live && { name: live.name, status: live.status, waitingFor: live.waitingFor, canMessage: live.canMessage },
-    receipt: command.ref ? findReceipt(project.path, command.ref) : undefined,
+    receipt: command.ref ? findReceipt(project.path, command.ref) || findReceipt(paths.support, command.ref) : undefined,
   };
 }
 

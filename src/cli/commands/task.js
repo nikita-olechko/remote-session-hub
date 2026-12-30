@@ -1,5 +1,6 @@
 import { createCatalog } from '../../agent/projects/catalog.js';
 import { currentSession } from '../../agent/sessions/current.js';
+import { projectDirOf } from '../../agent/support/role.js';
 import { taskCommand } from '../../agent/context/tasks.js';
 import { loadConfig } from '../../shared/config.js';
 import { agentRequest } from '../../agent/hub/request.js';
@@ -15,7 +16,7 @@ const line = (t) => `${t.id}  ${t.text}${t.status && t.status !== 'open' ? `  [$
 
 function currentProject() {
   const session = currentSession();
-  const cwd = session?.cwd || process.cwd();
+  const cwd = projectDirOf(session?.cwd || process.cwd());
   const catalog = createCatalog(loadConfig().agent.roots);
   catalog.refresh();
   return { session, cwd, project: catalog.findByPath(cwd) };

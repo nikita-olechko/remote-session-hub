@@ -11,6 +11,7 @@ export const paths = {
   lock: path.join(dataDir, 'connector.pid'),
   logs: path.join(dataDir, 'logs'),
   sessions: path.join(dataDir, 'sessions'),
+  support: path.join(dataDir, 'support'),
   attachments: path.join(dataDir, 'attachments'),
   schedules: path.join(dataDir, 'schedules.json'),
   history: path.join(dataDir, 'history.json'),

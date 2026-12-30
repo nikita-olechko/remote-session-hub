@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import readline from 'node:readline';
 import { claudeExecutable, cleanEnv } from './claude-bin.js';
 import { clearRunning, recordRunning } from './running.js';
-import { MAIN_SESSION_ENV, closeFlag } from '../support/role.js';
+import { MAIN_SESSION_ENV, PROJECT_DIR_ENV, closeFlag } from '../support/role.js';
 
 const spec = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 let child = null;
@@ -35,6 +35,7 @@ function start() {
   const args = ['--remote-control', spec.name, spec.chrome ? '--chrome' : '--no-chrome'];
   // Support sessions keep their name, so the "support - " prefix keeps grouping them.
   if (spec.mainSession) args.push('--name', spec.name);
+  if (spec.projectDir) args.push('--add-dir', spec.projectDir);
   if (spec.permissionMode) args.push('--permission-mode', spec.permissionMode);
   if (spec.model) args.push('--model', spec.model);
   if (spec.effort) args.push('--effort', spec.effort);
@@ -43,7 +44,8 @@ function start() {
   if (spec.prompt) args.push(spec.prompt);
   child = spawn(claudeExecutable(), args, {
     cwd: spec.cwd,
-    env: cleanEnv({ SESSION_HUB_CONTEXT: spec.contextFile, SESSION_HUB_CHROME: spec.chrome ? '1' : '0', ...(spec.mainSession && { [MAIN_SESSION_ENV]: spec.mainSession }) }),
+    env: cleanEnv({ SESSION_HUB_CONTEXT: spec.contextFile, SESSION_HUB_CHROME: spec.chrome ? '1' : '0', ...(spec.mainSession && { [MAIN_SESSION_ENV]: spec.mainSession }),
+      ...(spec.projectDir && { [PROJECT_DIR_ENV]: spec.projectDir, CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD: '1' }) }),
     stdio: 'inherit',
   });
   child.on('error', (error) => waitForEnter(`Failed to start claude: ${error.message}.`));

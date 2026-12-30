@@ -28,12 +28,16 @@ async function openSession(project, machineName, name, spec) {
   fs.writeFileSync(contextFile, composeSessionContext(project, { machineName, sessionName: name }));
 
   const specFile = path.join(paths.sessions, `${launchId}.json`);
-  fs.writeFileSync(specFile, JSON.stringify({ name, cwd: project.path, contextFile, ...spec }, null, 2));
+  // Support sessions run from the shared support folder so the Claude apps group them apart; the project is added.
+  const cwd = spec.mainSession ? paths.support : project.path;
+  fs.mkdirSync(cwd, { recursive: true });
+  fs.writeFileSync(specFile, JSON.stringify({ name, cwd, contextFile, ...spec, ...(spec.mainSession && { projectDir: project.path }) }, null, 2));
 
-  ensureTrusted(project.path);
+  ensureTrusted(cwd);
+  if (cwd !== project.path) ensureTrusted(project.path);
   return openTerminal({
     title: name,
-    cwd: project.path,
+    cwd,
     command: process.execPath,
     args: [paths.runSession, specFile],
   });

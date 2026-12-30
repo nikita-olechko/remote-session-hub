@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SessionStart hook: injects the project context file named by SESSION_HUB_CONTEXT, if any,
 // followed by the tools this session can reach, and any messages the hub holds for the session.
+import { projectDirOf } from '../support/role.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { composeCapabilities } from '../context/capabilities.js';
@@ -12,7 +13,7 @@ const file = process.env.SESSION_HUB_CONTEXT;
 function capabilities() {
   try {
     const flag = process.env.SESSION_HUB_CHROME;
-    return composeCapabilities(process.cwd(), { chrome: flag ? flag === '1' : loadConfig().agent.chrome });
+    return composeCapabilities(projectDirOf(process.cwd()), { chrome: flag ? flag === '1' : loadConfig().agent.chrome });
   } catch {
     return '';
   }
