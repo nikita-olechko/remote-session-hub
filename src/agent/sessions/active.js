@@ -31,8 +31,8 @@ export function liveSessions() {
   return files.map(readSession).filter((s) => s?.pid && isAlive(s.pid));
 }
 
-/** Sessions started in a terminal can be typed into; ones a Remote Control server spawned have no console. */
-const canMessage = (s) => s.entrypoint === 'cli' && canTypeInto();
+/** Sessions started in a terminal (on Windows) or a tmux pane can be typed into; ones a Remote Control server spawned have no console. */
+const canMessage = (s) => s.entrypoint === 'cli' && canTypeInto(s.pid);
 
 /** A running session by its id, with whether it can receive messages. */
 export function findLiveSession(sessionId) {
