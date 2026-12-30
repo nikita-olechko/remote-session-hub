@@ -109,3 +109,16 @@ test('a fresh task session is told the notes and to pick the task up', () => {
   assert.doesNotMatch(resumed, /Found the bug/);
   assert.match(resumed, /where you left off/);
 });
+
+test('a session deletes its own task, but not one others are blocked on', async () => {
+  const store = createTodoStore(tempFile());
+  const routes = agentTodoRoutes({ todos: store, requireAgent: () => {} });
+  const dropped = store.add({ ...base, text: 'Dropped idea' });
+  const parent = store.add({ ...base, text: 'Parent' });
+  const child = store.add({ ...base, text: 'Child' });
+  store.setStatus(parent.id, 'blocked', null, { blockedOn: child.id });
+  await assert.rejects(call(routes, 'POST /api/agent/todos/delete', { id: dropped.id, sessionId: 'other' }), /task pick/);
+  assert.equal((await call(routes, 'POST /api/agent/todos/delete', { id: dropped.id, sessionId: 's1', note: 'Cancelled' })).body.item.text, 'Dropped idea');
+  assert.equal(store.get(dropped.id), null);
+  await assert.rejects(call(routes, 'POST /api/agent/todos/delete', { id: child.id, sessionId: 's1' }), /blocked on/);
+});

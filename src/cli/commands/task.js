@@ -6,7 +6,7 @@ import { agentRequest } from '../../agent/hub/request.js';
 import { check, confirmDelivery, describePing, handoffHeader } from '../handoff/delivery.js';
 
 const USAGE = [
-  'Usage: task add "<2-5 words>" | note <id> "<progress>" | done <id> ["<summary>"] | fail <id> "<why>"',
+  'Usage: task add "<2-5 words>" | note <id> "<progress>" | done <id> ["<summary>"] | fail <id> "<why>" | delete <id> ["<why>"]',
   '  | wait <id> "<what it waits on>" | block <id> --on <other id> | open <id> | pick <id> | show <id> | list [--all]',
   '  | handoff <project> "<message>" [--for <your task id>] [--title "<2-5 words>"] [--machine <name>] [--new] [--wait <s>]',
 ].join('\n');
@@ -50,6 +50,12 @@ async function done(id, summary) {
   if (!id) throw new Error(USAGE);
   const { item } = await agentRequest('/api/agent/todos/done', { id, note: summary || null, ...sessionFields() });
   console.log(`Done: ${item.text}`);
+}
+
+async function remove(id, why) {
+  if (!id) throw new Error(USAGE);
+  const { item } = await agentRequest('/api/agent/todos/delete', { id, note: why || null, ...sessionFields() });
+  console.log(`Deleted: ${item.text}`);
 }
 
 async function fail(id, why) {
@@ -135,6 +141,7 @@ export default async function task({ positional, flags }) {
   if (action === 'note') return note(rest[0], tail(1));
   if (action === 'done') return done(rest[0], tail(1));
   if (action === 'fail') return fail(rest[0], tail(1));
+  if (action === 'delete') return remove(rest[0], tail(1));
   if (action === 'wait') return wait(rest[0], tail(1));
   if (action === 'block') return block(rest[0], flags.on);
   if (action === 'open') return reopen(rest[0]);

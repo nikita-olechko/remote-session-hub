@@ -147,6 +147,18 @@ export function agentTodoRoutes({ todos, registry, requireAgent, links, audit, a
       sendJson(res, 200, { item: setStatus(ownTodo(body), 'done', body.note) });
     },
 
+    /** Deletes a task that is no longer relevant; one other tasks wait on must be closed instead, so they are woken. */
+    'POST /api/agent/todos/delete': async (req, res) => {
+      requireAgent(req);
+      const body = await readJson(req);
+      const item = ownTodo(body);
+      const waiters = todos.waitersOf(item.id);
+      if (waiters.length) throw new HttpError(409, `Tasks ${waiters.map((t) => t.id).join(', ')} are blocked on ${item.id}; close it with done or fail instead`);
+      todos.remove(item.id);
+      audit?.record('task-deleted', { task: item.id, text: item.text, why: typeof body.note === 'string' ? body.note.slice(0, 200) : null, sessionName: body.sessionName });
+      sendJson(res, 200, { ok: true, item });
+    },
+
     'POST /api/agent/todos/fail': async (req, res) => {
       requireAgent(req);
       const body = await readJson(req);
