@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Host of the label-only origins the agent adds so the Claude apps give a folder a category.
+export const LABEL_HOST = 'category.invalid';
+export const isLabelUrl = (url) => String(url).includes(`://${LABEL_HOST}/`);
+
 export function normalizeRemote(url) {
   if (!url) return null;
   return url.trim()
@@ -24,7 +28,7 @@ export function readOriginRemote(repoDir) {
       continue;
     }
     const url = inOrigin && line.match(/^\s*url\s*=\s*(.+)$/);
-    if (url) return normalizeRemote(url[1]);
+    if (url) return isLabelUrl(url[1]) ? null : normalizeRemote(url[1]);
   }
   return null;
 }

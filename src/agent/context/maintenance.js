@@ -12,5 +12,6 @@ export function composeContextMaintenance(contextsDir = paths.contexts) {
     `- Per-repo files are matched by \`remote:\` (or \`path:\` for folders without one) in their frontmatter; \`_workspace.md\` applies to every repo of a GitHub owner; files with \`scope: all\` (such as \`_preferences.md\`) reach every session, so working preferences that apply everywhere go there. Edit the file that matches; create one for a project that has none.`,
     '- Keep them short, factual and current: replace what changed rather than appending history, and leave out secrets, passwords and anything only one conversation needs.',
     `- If that folder is a git repo, pull before editing and commit and push after. New sessions pick the change up; running ones keep what they started with.`,
+    '- An `origin` at `https://category.invalid/label/<name>.git` is only a label that gives the folder a category in the Claude apps; a label-only repo also ignores every file. Never push there. To publish the folder, remove that origin (and the "Label-only repo" lines in `.git/info/exclude`) first.',
   ].join('\n');
 }

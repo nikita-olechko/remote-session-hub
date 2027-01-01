@@ -8,6 +8,7 @@ import { supportSessionName } from '../support/role.js';
 import { openTerminal } from './terminal.js';
 import { findRunning, stopRunning } from './running.js';
 import { ensureTrusted } from './trust.js';
+import { ensureSidebarCategory } from './sidebar-category.js';
 
 const SESSION_FILE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -33,6 +34,11 @@ async function openSession(project, machineName, name, spec) {
   fs.mkdirSync(cwd, { recursive: true });
   fs.writeFileSync(specFile, JSON.stringify({ name, cwd, contextFile, ...spec, ...(spec.mainSession && { projectDir: project.path }) }, null, 2));
 
+  try {
+    ensureSidebarCategory(cwd, spec.mainSession ? 'support' : project.name);
+  } catch (err) {
+    console.error(`[agent] sidebar category for ${cwd}: ${err.message}`);
+  }
   ensureTrusted(cwd);
   if (cwd !== project.path) ensureTrusted(project.path);
   return openTerminal({

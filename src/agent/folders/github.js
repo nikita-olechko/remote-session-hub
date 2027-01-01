@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { readOriginRemote } from '../projects/git-remote.js';
+import { clearSidebarLabel } from '../launch/sidebar-category.js';
 import { isRepo } from './list.js';
 
 const run = promisify(execFile);
@@ -16,6 +17,7 @@ const exec = (cmd, args, cwd) => run(cmd, args, { cwd, timeout: TIMEOUT_MS, wind
 export async function createGithubRepo(dir, { name, visibility }) {
   if (!isValidRepoName(name)) throw new Error(`"${name}" is not a valid repository name`);
   if (readOriginRemote(dir)) throw new Error('The folder already has an origin remote');
+  clearSidebarLabel(dir);
   if (!isRepo(dir)) await exec('git', ['init', '-b', 'main'], dir);
   const { stdout } = await exec('gh', ['repo', 'create', name, visibility === 'public' ? '--public' : '--private', '--source', '.', '--remote', 'origin'], dir);
   return stdout.match(/https:\/\/github\.com\/\S+/)?.[0] || name;
