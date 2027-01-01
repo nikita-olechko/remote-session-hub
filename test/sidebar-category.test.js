@@ -33,7 +33,7 @@ test('a repo without origin gets a label; one with origin is left alone', () => 
   git(real, 'init', '-q');
   git(real, 'remote', 'add', 'origin', 'git@github.com:owner/real.git');
   assert.equal(ensureSidebarCategory(real, 'other'), 'has-origin');
-  assert.equal(git(real, 'remote', 'get-url', 'origin'), 'git@github.com:owner/real.git');
+  assert.equal(git(real, 'config', '--get', 'remote.origin.url'), 'git@github.com:owner/real.git');
 });
 
 test('a subfolder of a repo with origin is left alone', () => {
