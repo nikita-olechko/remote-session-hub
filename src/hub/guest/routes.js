@@ -4,7 +4,7 @@ import { COORDINATION_NOTICE, sampleApprovals, sampleAudit, sampleAutonomy, samp
 import { sampleScripts } from './sample-scripts.js';
 import { clearGuestCookie } from './session.js';
 
-const SCRIPTS_NOTICE = 'Sample scripts: the real ones stay private.';
+const SCRIPTS_NOTICE = 'Sample scripts';
 
 /** Read-only API for guests: real projects and sessions with names cut short and personal details removed; anything else is refused. */
 export function guestRoutes({ registry, store, history }) {

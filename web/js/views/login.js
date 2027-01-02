@@ -37,7 +37,7 @@ export function renderLogin(root, onSuccess, { mfa = false, demoPassword = null,
       }
     },
   },
-  el('h1', {}, 'Start a Claude session'),
+  el('h1', {}, 'Start a session'),
   el('p', {}, 'Sign in to launch remote-control sessions on your machines.'),
   demoPassword && el('p', {}, `New here? The demo password, “${demoPassword}”, is filled in: just sign in to look around.`),
   demoUrl && el('p', {}, 'Just looking around? ', el('a', { href: demoUrl }, 'Open the demo'), '.'),

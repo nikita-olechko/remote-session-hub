@@ -1,5 +1,5 @@
 /** Made-up tasks, approvals and activity for the demo, so guests see how sessions coordinate without real task text. */
-export const COORDINATION_NOTICE = 'Sample tasks and approvals: the real ones stay private.';
+export const COORDINATION_NOTICE = 'Sample tasks and approvals';
 
 const MINUTE = 60_000;
 const ago = (now, minutes) => new Date(now - minutes * MINUTE).toISOString();
