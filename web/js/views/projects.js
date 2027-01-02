@@ -76,10 +76,14 @@ export function createProjectsView(root, options = {}) {
   }
 
   function render() {
-    header.replaceChildren(machineChips(state.machines, state.selectedId, (id) => {
+    const scrolled = header.querySelector('.machines')?.scrollLeft || 0;
+    const row = machineChips(state.machines, state.selectedId, (id) => {
       state.selectedId = id;
       render();
-    }));
+    });
+    header.replaceChildren(row);
+    row.scrollLeft = scrolled;
+    row.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     toolbar.hidden = !selected()?.online;
     newProject.hidden = !selected()?.roots?.length;
     renderBody();

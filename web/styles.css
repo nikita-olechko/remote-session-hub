@@ -61,6 +61,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
 .brand img { border-radius: 6px; }
+.brand-short { display: none; }
+@media (max-width: 520px) {
+  .brand-full { display: none; }
+  .brand-short { display: inline; }
+}
 
 .topbar-actions { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .usage-badge {
